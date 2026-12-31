@@ -1,0 +1,30 @@
+name: Lightweight
+run-name: Check ${{ inputs.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit to check
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate input
+        env:
+          SHA: ${{ inputs.sha }}
+        run: '[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - name: Verify and check the requested revision
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test -s README.md
